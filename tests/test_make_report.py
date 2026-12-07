@@ -43,3 +43,11 @@ def test_email_is_skipped_unless_the_config_turns_it_on(tmp_path, capsys):
     path, results, gen_dt, mode = make_report.build_doc(data([]), "Example Industrial LLC", str(tmp_path))
     make_report.send_email({}, path, results, gen_dt, mode)
     assert "Skipping send" in capsys.readouterr().out
+
+
+def test_email_is_skipped_when_no_mail_server_is_set(tmp_path, capsys):
+    path, results, gen_dt, mode = make_report.build_doc(data([]), "Example Industrial LLC", str(tmp_path))
+    cfg = {"email": {"enabled": True, "sender_address": "bids@example.com", "app_password": "x",
+                     "recipients": ["partner.one@example.com"]}}
+    make_report.send_email(cfg, path, results, gen_dt, mode)
+    assert "No smtp_server" in capsys.readouterr().out

@@ -83,7 +83,7 @@ def build_doc(data, company_name="Example Industrial LLC", out_dir=None):
                    f"{data.get('total_scanned', 0)} scanned  |  {len(results)} relevant")
     mr.font.size = Pt(9); mr.font.italic = True; mr.font.color.rgb = GRAY; mr.font.name = "Arial"
 
-    doc.add_paragraph("_" * 90).alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph("_" * 70).alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     if not results:
         doc.add_paragraph().add_run("No new relevant projects found in this scan.").font.size = Pt(11)
@@ -127,7 +127,7 @@ def build_doc(data, company_name="Example Industrial LLC", out_dir=None):
                 add_block(doc, "Relevant Work", r.get("relevant_work"))
                 add_block(doc, "Why / Recommendation Reasoning", r.get("recommendation_reason"))
                 add_block(doc, "Key Notes", r.get("key_notes"))
-                doc.add_paragraph("_" * 90)
+                doc.add_paragraph("_" * 70)
 
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f"Briefing_{gen_dt.strftime('%Y%m%d_%H%M')}.docx")
@@ -144,7 +144,10 @@ def send_email(cfg, doc_path, results, gen_dt, mode):
     sender = email_cfg["sender_address"]
     app_pw = email_cfg["app_password"]
     recipients = email_cfg["recipients"]
-    smtp_server = email_cfg["smtp_server"]
+    smtp_server = email_cfg.get("smtp_server")
+    if not smtp_server:
+        print("No smtp_server in the email config. Skipping send.")
+        return
     smtp_port = email_cfg.get("smtp_port", 587)
 
     n = len(results)

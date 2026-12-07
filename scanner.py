@@ -8,8 +8,8 @@ Reads a file of bid listings and works out which ones a small crew could actuall
 Tier 1: a small, cheap model reads a short slice of every listing and answers YES or NO.
 Tier 2: a large model reads only the flagged ones in depth and writes its analysis as JSON.
 
-Every run writes scan_status.json. Whatever schedules this reads that file for the verdict
-and doesn't trust the exit code or the console text by themselves.
+Every run that gets as far as the listings writes scan_status.json. Whatever schedules this
+reads that file to see how the run went, and treats a missing or stale one as a crash.
 
 This is the analysis half of the scanner I run. The half that logs into a plan room and
 pulls the listings and documents isn't in this repo, so here the listings come from a file.
@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("BID_SCANNER_DATA", os.path.join(HERE, "data"))
 SEEN_FILE = os.path.join(DATA_DIR, "seen_projects.json")
 RESULTS_FILE = os.path.join(DATA_DIR, "latest_results.json")
-STATUS_FILE = os.path.join(DATA_DIR, "scan_status.json")   # written on EVERY run
+STATUS_FILE = os.path.join(DATA_DIR, "scan_status.json")   # written by every run that reads listings
 
 # Secrets live in the user profile, outside the repo and outside anything that syncs.
 CONFIG_FILE = os.path.join(os.path.expanduser("~"), ".bid-scanner", "config.json")
@@ -42,11 +42,11 @@ SCREEN_DETAIL_CHARS = 1000
 SCREEN_SPEC_CHARS = 3000
 
 # The fit profile. Both tiers work from it. This is my company's, with the company name,
-# the dollar limits and the crew size taken out.
+# where we're based, the dollar limits and the crew size taken out.
 SCOPE = """
-The company is a small, early-stage industrial services contractor in Alaska. The crew's
-hands-on background is corrosion protection and industrial work on North Slope oilfield
-infrastructure.
+The company is an Alaska-based industrial services company founded by a crew with
+extensive hands-on experience doing corrosion protection and industrial work on North Slope
+oilfield infrastructure.
 
 OWNED EQUIPMENT / ALWAYS-CAPABLE WORK (highest priority, flag these as strong matches):
 - Geosynthetic liner installation (PRIMARY focus, this is the equipment the company owns)
@@ -135,8 +135,9 @@ def make_client(config):
 
 
 def write_status(status, **extra):
-    """Every run leaves a machine-readable verdict. The scheduled task reads this,
-    so a lockout or a broken run can never pass as a quiet week."""
+    """Leave a machine-readable verdict for the scheduled task to read, so a run that got
+    no listings can't pass as a quiet week. A dead API key still says OK here. The run
+    procedure catches that one from the counts."""
     os.makedirs(DATA_DIR, exist_ok=True)
     data = {"generated": datetime.now().isoformat(), "status": status}
     data.update(extra)

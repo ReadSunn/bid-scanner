@@ -1,7 +1,10 @@
 """These run the pipeline against a fake model, so they need no API key and cost nothing.
 
-    pip install pytest
+    pip install pytest reportlab
     pytest
+
+reportlab is only there to make two small PDFs for the page cap test. Without it that
+one test is skipped.
 """
 import json
 import os
@@ -231,6 +234,13 @@ def test_load_listings_fills_in_what_a_listing_leaves_out(tmp_path):
     item = scanner.load_listings(str(path))[0]
     assert item["category"] == "UNKNOWN" and item["spec_text"] == "" and item["docs_read"] == 0
     assert len(item["detail_text"]) == 2000
+
+
+def test_load_listings_cuts_spec_text_at_the_total_cap(tmp_path):
+    path = tmp_path / "listings.json"
+    path.write_text(json.dumps([{"name": "Long", "url": "https://planroom.example/Project/Detail/L-1",
+                                 "spec_text": "s" * (scanner.TOTAL_TEXT_CAP + 500)}]))
+    assert len(scanner.load_listings(str(path))[0]["spec_text"]) == scanner.TOTAL_TEXT_CAP
 
 
 def test_pdf_text_is_capped_by_document_type(tmp_path, monkeypatch):
