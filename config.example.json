@@ -1,0 +1,14 @@
+{
+  "api_key": "sk-ant-...",
+  "screen_model": "claude-haiku-4-5",
+  "analysis_model": "claude-opus-4-8",
+  "company_name": "Example Industrial LLC",
+  "email": {
+    "enabled": false,
+    "smtp_server": "smtp.example.com",
+    "smtp_port": 587,
+    "sender_address": "bids@example.com",
+    "app_password": "an app password, never your real one",
+    "recipients": ["partner.one@example.com", "partner.two@example.com"]
+  }
+}
