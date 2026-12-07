@@ -41,8 +41,8 @@ TOTAL_TEXT_CAP = 60000        # overall per-project text sent to analysis
 SCREEN_DETAIL_CHARS = 1000
 SCREEN_SPEC_CHARS = 3000
 
-# The fit profile. Both tiers work from it. This is my company's, with the company name,
-# where we're based, the dollar limits and the crew size taken out.
+# The fit profile. Both tiers work from it. This is my company's, with the names, where
+# we're based, the dollar limits and the crew size taken out.
 SCOPE = """
 The company is an Alaska-based industrial services company founded by a crew with
 extensive hands-on experience doing corrosion protection and industrial work on North Slope

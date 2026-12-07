@@ -1,0 +1,46 @@
+{
+  "generated": "2026-12-06T21:59:41.460594",
+  "mode": "FULL",
+  "total_scanned": 7,
+  "flagged": 2,
+  "relevant": 2,
+  "results": [
+    {
+      "relevant": true,
+      "name": "Kestrel Bay Water Tank Exterior Recoat",
+      "category": "ACTIVE BIDDING",
+      "priority": "HIGH",
+      "self_perform": "RENTAL CAPABLE (with experience)",
+      "equipment_needed": "Abrasive blast equipment (blast pots, media, compressor), containment materials, spray application equipment for three-coat system, access/lift equipment for roof/handrails/ladder (all rentable)",
+      "bid_date": "February 3, 2027 by 4:00 PM",
+      "location": "Kestrel Bay, AK",
+      "summary": "Single-tank exterior recoat requiring abrasive blast to SSPC-SP 6 and a three-coat zinc/epoxy/polyurethane system on a 250,000 gallon welded steel potable water tank. Clean, standalone, prime-biddable scope well within the crew's coatings and surface-prep experience. Budget is $95,000 with no bid or performance bond required.",
+      "relevant_work": "Abrasive blast all exterior steel to SSPC-SP 6 commercial blast; apply zinc-rich primer, epoxy intermediate, and aliphatic polyurethane finish (9-13 mils DFT); containment of blast media and paint debris; recoat roof, handrails and ladder.",
+      "scope_size": "Small, ~$95,000 (stated budget)",
+      "recommendation": "Pursue",
+      "recommendation_reason": "This is a textbook small, single-asset coatings/blasting job biddable as PRIME and self-performable with rented blast and spray gear plus owned hand tools. Coating has tested negative for lead, no interior work, no structural/welding scope, and the owner hires the third-party inspector, so no CWI/NDT burden falls on the contractor. Scope is cleanly defined and within an early-stage crew's reach.",
+      "key_notes": "No bid bond and no performance bond required (contract under $100,000) \u2014 removes a key early-stage barrier. Owner provides third-party coating inspector; contractor only furnishes access for hold-point inspections. LOGISTICS: Kestrel Bay is OFF the road system \u2014 equipment and materials arrive by BARGE, first sailing mid-May; factor barge mobilization of blast pots, compressor, media, coatings and lift equipment as a real cost, and align purchasing/staging with the June 1\u2013August 15 work window. Tank stays in service during work (potable water) \u2014 containment of blast media/debris is critical. Confirm SSPC-SP 6 surface-prep and three-coat system experience; site visit by appointment with Utilities Foreman recommended before quoting.",
+      "docs_read": 2,
+      "url": "https://planroom.example/Project/Detail/2027-0A12",
+      "doc_count": 3
+    },
+    {
+      "relevant": true,
+      "name": "Tern Island Tank Farm Containment Relining",
+      "category": "ACTIVE BIDDING",
+      "priority": "HIGH",
+      "self_perform": "OWNED EQUIPMENT (liner work)",
+      "equipment_needed": "Owned equipment largely sufficient (geomembrane install, hot air/wedge welders, air lance test gear, batten bars/sealant). Owner furnishes loader and operator for gravel handling, reducing rental need.",
+      "bid_date": "January 28, 2027 at 3:00 PM",
+      "location": "Tern Island, AK",
+      "summary": "A standalone secondary containment relining project: remove the failed liner and furnish/install ~22,000 SF of 40-mil fuel-resistant reinforced geomembrane around five tanks inside an earthen dike. This is a clean, prime-biddable liner job squarely in the company's owned-equipment specialty, with no coating, tank repair, or welding-cert work in scope.",
+      "relevant_work": "\"Remove the existing liner and cover gravel\"; \"Furnish and install approximately 22,000 SF of 40-mil fuel-resistant reinforced geomembrane, with factory-fabricated panels where practical\"; \"Field seam by hot air or wedge welding per the manufacturer\"; \"Seal the liner to each tank ring wall with batten bars and sealant, and install boots at all pipe penetrations\"; \"Air lance test all field seams. Replace cover gravel.\" Secondary containment geomembrane work is the company's primary owned-equipment focus.",
+      "scope_size": "Small-to-Medium; Engineer's estimate $180,000-$240,000 including freight",
+      "recommendation": "Pursue",
+      "recommendation_reason": "This is a near-ideal prime fit: the ENTIRE scope is geosynthetic liner work (the company's primary owned equipment), with no tank repair, coating, hot work, API/CWI/NDT certs, or PE/design services required. Crew fits the 4-person bunkhouse limit and the owner furnishes a loader/operator, minimizing rental exposure. The main qualifiers are logistics and bonding, not technical capability.",
+      "key_notes": "BONDING: Performance and payment bonds are REQUIRED (not just 'may be') per spec \u2014 early-stage bonding capacity is the key gating risk; verify surety can cover ~$180K-$240K before committing. PREVAILING WAGE: State prevailing wage rates apply. LOGISTICS: Tern Island is OFF the road system \u2014 all materials/equipment move by barge with only two June sailings and one August sailing; a missed barge window can blow the schedule, so material procurement and panel fabrication must be locked early. Lodging limited to 4 workers at the Cooperative bunkhouse \u2014 sizes the crew. Tanks remain in service and NO hot work permitted inside the dike (wedge/hot-air seaming is fine, but plan fuel-vapor safety). Factor barge freight (already noted as included in engineer's estimate) and demob into pricing. Addendum 1 covers barge schedule and owner-furnished equipment \u2014 review before bidding.",
+      "url": "https://planroom.example/Project/Detail/2027-0A16",
+      "doc_count": 5
+    }
+  ]
+}
