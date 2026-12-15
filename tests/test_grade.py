@@ -1,9 +1,10 @@
 """Tests for the grader in checks/grade.py. They use a fake model, so they need no API key.
 
 The grader is what tells me whether the screen got the sample listings right, so it gets
-checked the same way everything else does. The one that matters most is the test that a
-grader which passes everything gets caught by its own self-test.
+checked the same way everything else does. The most important one is the test where a
+grader that passes everything gets caught by its own self-test.
 """
+import copy
 import json
 import os
 import re
@@ -16,8 +17,8 @@ import grade
 
 EXPECTED = grade.load_expected()
 LINER_JOB = "2027-0A11"
-RECOAT_JOB = "2027-0A12"      # marked either at both stages
-FEDERAL_JOB = "2027-0A13"     # either at the screen, no at the end
+RECOAT_JOB = "2027-0A12"
+FEDERAL_JOB = "2027-0A13"
 RELINING_JOB = "2027-0A16"
 
 
@@ -30,6 +31,15 @@ def run_of(screen, final=None):
 
 RIGHT_SCREEN = grade.right_answers(EXPECTED, "screen")
 RIGHT_FINAL = grade.right_answers(EXPECTED, "final")
+
+
+def loose(*ids, stages=grade.STAGES):
+    """The expected answers with some listings marked either."""
+    expected = copy.deepcopy(EXPECTED)
+    for lid in ids:
+        for stage in stages:
+            expected[lid][stage] = "either"
+    return expected
 
 
 # ---- grading ----
@@ -49,15 +59,17 @@ def test_one_wrong_answer_fails_the_run_and_names_the_listing():
 
 
 def test_a_listing_marked_either_never_fails_a_run():
-    with_recoat = grade.grade_run(run_of(RIGHT_SCREEN + [RECOAT_JOB], RIGHT_FINAL + [RECOAT_JOB]), EXPECTED)
-    without_recoat = grade.grade_run(run_of(RIGHT_SCREEN, RIGHT_FINAL), EXPECTED)
-    assert with_recoat[0] and without_recoat[0]
+    expected = loose(RECOAT_JOB)
+    screen = grade.right_answers(expected, "screen")
+    final = grade.right_answers(expected, "final")
+    assert grade.grade_run(run_of(screen + [RECOAT_JOB], final + [RECOAT_JOB]), expected)[0]
+    assert grade.grade_run(run_of(screen, final), expected)[0]
 
 
-def test_the_federal_job_can_pass_the_screen_but_not_tier_2():
-    ok, _, _ = grade.grade_run(run_of(RIGHT_SCREEN + [FEDERAL_JOB], RIGHT_FINAL), EXPECTED)
-    assert ok
-    ok, _, problems = grade.grade_run(run_of(RIGHT_SCREEN + [FEDERAL_JOB], RIGHT_FINAL + [FEDERAL_JOB]), EXPECTED)
+def test_a_listing_can_be_left_open_at_the_screen_and_still_graded_at_the_end():
+    expected = loose(FEDERAL_JOB, stages=("screen",))
+    assert grade.grade_run(run_of(RIGHT_SCREEN + [FEDERAL_JOB], RIGHT_FINAL), expected)[0]
+    ok, _, problems = grade.grade_run(run_of(RIGHT_SCREEN + [FEDERAL_JOB], RIGHT_FINAL + [FEDERAL_JOB]), expected)
     assert not ok and FEDERAL_JOB in problems[0]
 
 
@@ -71,11 +83,43 @@ def test_a_run_with_no_passes_fails():
     assert not ok
 
 
+def test_a_pass_with_nothing_in_it_fails():
+    ok, lines, problems = grade.grade_run({"passes": [{}]}, EXPECTED)
+    assert not ok and "nothing was graded" in problems[0]
+    assert not any("PASS" in line for line in lines)
+
+
+def test_a_misspelled_stage_name_fails():
+    ok, _, problems = grade.grade_run({"passes": [{"scren": RIGHT_SCREEN}]}, EXPECTED)
+    assert not ok and any("scren" in p for p in problems)
+    ok, _, problems = grade.grade_run({"passes": [{"scren": RIGHT_SCREEN, "final": RIGHT_FINAL}]}, EXPECTED)
+    assert not ok and any("scren" in p for p in problems)
+
+
+def test_a_run_where_everything_is_marked_either_fails():
+    nothing_graded = loose(*EXPECTED)
+    ok, _, problems = grade.grade_run(run_of([], []), nothing_graded)
+    assert not ok and problems == ["nothing was graded"]
+
+
+def test_answers_in_the_wrong_shape_fail():
+    for bad in ([], {"passes": {}}, {"passes": ["x"]}, {"passes": [{"screen": None}]},
+                {"passes": [{"screen": {LINER_JOB: "no"}}]}):
+        assert grade.shape_error(bad)
+        assert not grade.grade_run(bad, EXPECTED)[0]
+
+
 def test_every_pass_has_to_be_right():
     run = {"passes": [{"screen": RIGHT_SCREEN}, {"screen": []}, {"screen": RIGHT_SCREEN}]}
     ok, _, problems = grade.grade_run(run, EXPECTED)
     assert not ok
     assert all(p.startswith("pass 2") for p in problems)
+
+
+def test_a_stage_that_was_not_run_is_said_out_loud():
+    ok, lines, _ = grade.grade_run(run_of(RIGHT_SCREEN), EXPECTED)
+    assert ok
+    assert "Pass 1 of 1, final: not run" in lines
 
 
 def test_every_sample_listing_has_an_expected_answer():
@@ -89,12 +133,19 @@ def test_every_sample_listing_has_an_expected_answer():
         assert entry["why"]
 
 
+def test_most_of_the_sample_listings_are_graded():
+    """A file that's mostly either would let anything pass."""
+    for stage in grade.STAGES:
+        graded = [lid for lid in EXPECTED if EXPECTED[lid][stage] != "either"]
+        assert len(graded) >= 5
+
+
 # ---- the check on the check ----
 
-def test_the_self_test_catches_every_planted_wrong_answer():
+def test_the_self_test_catches_every_planted_wrong_run():
     ok, lines = grade.self_test(EXPECTED)
     assert ok
-    planted, caught = map(int, re.search(r"(\d+) planted wrong answers, (\d+) caught", lines[0]).groups())
+    planted, caught = map(int, re.search(r"(\d+) planted wrong runs, (\d+) caught", lines[0]).groups())
     assert planted == caught and planted > 0
 
 
@@ -113,6 +164,18 @@ def test_the_self_test_fails_a_grader_that_fails_everything():
 
     ok, _ = grade.self_test(EXPECTED, grader=fails_everything)
     assert not ok
+
+
+def test_the_self_test_fails_a_grader_that_passes_an_empty_pass():
+    """The hole the second reviewer found on December 15, 2026."""
+    def skips_empty_passes(run, expected):
+        if isinstance(run, dict) and run.get("passes") == [{}]:
+            return True, ["RESULT: PASS. All 0 graded answers were right."], []
+        return grade.grade_run(run, expected)
+
+    ok, lines = grade.self_test(EXPECTED, grader=skips_empty_passes)
+    assert not ok
+    assert any("no screen and no final" in line for line in lines)
 
 
 # ---- the saved run ----
@@ -136,40 +199,59 @@ class FakeReply:
 class FakeMessages:
     """Tier 1 asks for 10 tokens and tier 2 for 1500, which is how this tells them apart."""
 
-    def __init__(self, screen_yes, relevant):
-        self.screen_yes, self.relevant = set(screen_yes), set(relevant)
+    def __init__(self, screen_yes, relevant, fails_on=()):
+        self.screen_yes, self.relevant, self.fails_on = set(screen_yes), set(relevant), set(fails_on)
 
     def create(self, model, max_tokens, messages):
         name = re.search(r"PROJECT: (.*)", messages[0]["content"]).group(1)
+        if name in self.fails_on:
+            raise RuntimeError("529 overloaded")
         if max_tokens == 10:
             return FakeReply("YES" if name in self.screen_yes else "NO")
         return FakeReply(json.dumps({"relevant": name in self.relevant, "name": name}))
 
 
 class FakeClient:
-    def __init__(self, screen_yes=(), relevant=()):
-        self.messages = FakeMessages(screen_yes, relevant)
+    def __init__(self, screen_yes=(), relevant=(), fails_on=()):
+        self.messages = FakeMessages(screen_yes, relevant, fails_on)
 
 
 def names(*ids):
     return [EXPECTED[i]["name"] for i in ids]
 
 
+RIGHT_SCREEN_NAMES = names(*RIGHT_SCREEN)
+RIGHT_FINAL_NAMES = names(*RIGHT_FINAL)
+
+
 def test_a_live_run_records_what_the_screen_flagged():
-    client = FakeClient(screen_yes=names(LINER_JOB, RELINING_JOB))
+    client = FakeClient(screen_yes=RIGHT_SCREEN_NAMES)
     run = grade.live_run(repeat=3, client=client, config={})
     assert len(run["passes"]) == 3
-    assert all(p == {"screen": [LINER_JOB, RELINING_JOB]} for p in run["passes"])
+    assert all(p == {"screen": sorted(RIGHT_SCREEN)} for p in run["passes"])
+    assert run["call_errors"] == 0
     assert grade.grade_run(run, EXPECTED)[0]
 
 
 def test_a_live_run_with_analysis_records_what_came_back_relevant():
-    client = FakeClient(screen_yes=names(LINER_JOB, FEDERAL_JOB, RELINING_JOB),
-                        relevant=names(LINER_JOB, RELINING_JOB))
+    client = FakeClient(screen_yes=RIGHT_SCREEN_NAMES + names(FEDERAL_JOB), relevant=RIGHT_FINAL_NAMES)
     run = grade.live_run(analysis=True, client=client, config={})
-    assert run["passes"][0]["screen"] == [LINER_JOB, FEDERAL_JOB, RELINING_JOB]
-    assert run["passes"][0]["final"] == [LINER_JOB, RELINING_JOB]
-    assert grade.grade_run(run, EXPECTED)[0]
+    assert run["passes"][0]["screen"] == sorted(RIGHT_SCREEN + [FEDERAL_JOB])
+    assert run["passes"][0]["final"] == sorted(RIGHT_FINAL)
+    ok, _, problems = grade.grade_run(run, EXPECTED)
+    assert not ok and all("screen" in p and FEDERAL_JOB in p for p in problems)
+
+
+def test_a_live_run_fails_when_a_model_call_errors():
+    """The screen flags a listing when its call errors. For the liner job that looks
+    like the right answer, and it isn't the model's answer at all."""
+    client = FakeClient(screen_yes=[n for n in RIGHT_SCREEN_NAMES if n != EXPECTED[LINER_JOB]["name"]],
+                        fails_on=names(LINER_JOB))
+    run = grade.live_run(repeat=10, client=client, config={})
+    assert all(LINER_JOB in p["screen"] for p in run["passes"])
+    assert run["call_errors"] == 10
+    ok, _, problems = grade.grade_run(run, EXPECTED)
+    assert not ok and any("10 model calls errored" in p for p in problems)
 
 
 def test_saving_twice_on_one_day_keeps_both_runs(tmp_path):
@@ -185,9 +267,13 @@ def test_saving_twice_on_one_day_keeps_both_runs(tmp_path):
 def test_exit_codes(tmp_path, capsys):
     good = tmp_path / "good.json"
     good.write_text(json.dumps(run_of(RIGHT_SCREEN, RIGHT_FINAL)))
+    bad_shape = tmp_path / "bad.json"
+    bad_shape.write_text(json.dumps({"passes": [{"screen": {LINER_JOB: "no"}}]}))
     assert grade.main([str(good)]) == 0
     assert grade.main([os.path.join(REPO, "runs", "2026-12-06", "answers.json")]) == 1
     assert grade.main([str(tmp_path / "not-there.json")]) == 2
+    assert grade.main([str(bad_shape)]) == 2
     assert grade.main([]) == 2
+    assert grade.main(["--live", "--repeat", "0"]) == 2
     assert grade.main(["--self-test"]) == 0
     capsys.readouterr()

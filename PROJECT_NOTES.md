@@ -33,7 +33,7 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 1. Write the plan first. A dated file in `plans/` with the goal, the done-when lines and how each one gets proved. Nothing gets built until I've said yes to it.
 2. If a change moves the right answer for a sample listing, change `checks/expected.json` in the same commit and say why in the listing's `why` line.
 3. Before every commit, run `pytest` and `python checks/grade.py --self-test`. Both have to pass.
-4. Anything that checks the scanner needs a planted failure it has to catch. A check that can't fail isn't checking anything.
+4. Anything that checks the scanner needs a planted failure it has to catch. When the grader learns to reject something new, that goes into `--self-test` as a planted case.
 5. A measured result gets a dated folder in `runs/`. Don't put a number in the README that isn't in one.
 6. Add a line to `CHANGELOG.md`, and add anything learned the hard way to the list at the bottom of this file.
 7. Never put these in the repo: real listings, the company's name, the partners' names, where we're based, dollar limits, crew size, the login half, or any key or password.
@@ -42,12 +42,12 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 
 - **The screen flags a listing when its call errors.** An extra tier 2 read costs a lot less than a bid lost to a timeout.
 - **Zero listings is a failure.** The run exits 3, writes `ZERO_PROJECTS` and leaves the seen list alone, so a broken source can't pass for a quiet week.
-- **Every run writes a status file.** Whatever schedules the scanner reads `scan_status.json` and treats a missing or stale one as a crash.
+- **Every run that gets as far as the listings writes a status file.** Whatever schedules the scanner reads `scan_status.json` and treats a missing or stale one as a crash.
 - **Tier 1 only sees a slice.** The first 1,000 characters of the listing and the first 3,000 of the specs.
 - **Drawings get two pages, specs get 60.** Total spec text per listing is capped at 60,000 characters.
 - **Secrets live in the user profile.** `~/.bid-scanner/config.json`, or the `ANTHROPIC_API_KEY` environment variable. Never next to the code.
 - **The seen list goes by the listing's own id.** It falls back to the end of the link when there isn't one.
-- **Bonds and experience clauses are for my partners and me to judge.** No tier gets to turn a job down over them. The screen in this repo still does. The scanner I run was fixed on December 14, 2026, and bringing that fix into this repo is the open work.
+- **Bonds and experience clauses are for my partners and me to judge.** No tier gets to turn a job down over them. The screen in this repo still does. The scanner I run got a new screen on December 14, 2026, and bringing it into this repo is the open work.
 
 ## Things that have bitten me
 
@@ -58,7 +58,9 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 - **Turned-down listings only show in the console.** A week with zero flags is hard to check afterward.
 - **The screen counts any reply with YES in it as a yes.** It asks for one word and the reply is capped at 10 tokens, so that's held so far.
 - **The fake model in the tests tells the tiers apart by token cap.** Tier 1 asks for 10 and tier 2 for 1500. Change either number in `scanner.py` and the fakes in `tests/` have to change with it.
-- **The samples and the expected answers have to match.** There's a test that fails if a listing is in one and not the other.
+- **The samples and the expected answers have to match.** There's a test that fails if a listing is in one and not the other. The expected answers are for the profile in this repo, so they change in the same commit the profile does.
+- **The first grader passed an empty run.** A run with nothing in it came back as a pass. A second reviewer caught it the day it was written, and it's a planted case in the self-test now.
+- **A live grading run can pass on an error.** The screen flags a listing when its call errors, which looks like a yes. `grade.py --live` counts the calls that errored and fails the run if there were any.
 
 ## What hasn't been done
 

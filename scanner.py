@@ -11,8 +11,9 @@ Tier 2: a large model reads only the flagged ones in depth and writes its analys
 Every run that gets as far as the listings writes scan_status.json. Whatever schedules this
 reads that file to see how the run went, and treats a missing or stale one as a crash.
 
-This is the analysis half of the scanner I run. The half that logs into a plan room and
-pulls the listings and documents isn't in this repo, so here the listings come from a file.
+This is the analysis half of the scanner as I ran it until December 14, 2026. The half that
+logs into a plan room and pulls the listings and documents isn't in this repo, so here the
+listings come from a file. The screen and the profile I run now are newer than these.
 
 Document strategy:
   specs, addenda, memos, proposals: read deep, that's where the scope language lives
@@ -41,8 +42,9 @@ TOTAL_TEXT_CAP = 60000        # overall per-project text sent to analysis
 SCREEN_DETAIL_CHARS = 1000
 SCREEN_SPEC_CHARS = 3000
 
-# The fit profile. Both tiers work from it. This is my company's, with the names, where
-# we're based, the dollar limits and the crew size taken out.
+# The fit profile. Both tiers work from it. This is my company's as it stood until
+# December 14, 2026, with the names, where we're based, the dollar limits and the crew
+# size taken out.
 SCOPE = """
 The company is an Alaska-based industrial services company founded by a crew with
 extensive hands-on experience doing corrosion protection and industrial work on North Slope

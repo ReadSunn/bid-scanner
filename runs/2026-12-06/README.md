@@ -12,7 +12,7 @@ The first measured run for this repo, and the one that found the problem with th
 |---|---|---|
 | The seven sample listings, one full pass | 2 flagged by tier 1, and both came back relevant from tier 2 | [sample/results.json](../../sample/results.json) |
 | The liner listing through the screen, ten more times | 0 of 10 flagged | With the scanner I run |
-| Same ten, with the screen question told to ignore bonds and experience | 0 of 10 flagged | With the scanner I run |
+| Ten more, with the screen question told to ignore bonds and experience | 0 of 10 flagged | With the scanner I run |
 | The liner listing handed straight to tier 2 | Relevant, high priority, pursue | With the scanner I run |
 | A saved snapshot of 229 real listings, current screen | 2 flagged | With the scanner I run |
 | Same snapshot, a question that only asks if the work is one of our trades | 6 flagged | With the scanner I run |
@@ -36,7 +36,7 @@ I haven't read the five extra real listings the second question flags.
 python checks/grade.py runs/2026-12-06/answers.json
 ```
 
-It fails. 2 wrong out of 11 graded, and both are the liner job, once at the screen and once at the end because a listing tier 1 drops never reaches tier 2. Everything else that's graded is right.
+It fails with 2 problems out of 14 graded answers. Both are the liner job, once at the screen and once at the end, because a listing tier 1 drops never reaches tier 2. The other 12 are right.
 
 `answers.json` is worked out from `sample/results.json`. That run scanned all seven, flagged two, and both came back relevant, so the other five were turned down by the screen.
 

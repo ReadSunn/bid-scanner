@@ -5,7 +5,7 @@
 
 ## Why
 
-I went through two public repos from a shop whose process I liked and took the parts I wasn't already doing. My plans were sitting in a task list where nobody reading this repo could see them. The tests only ran when I remembered to run them. And the one measured result I had for the screen was a paragraph in the README.
+I went through two public repos from a shop whose process I liked and took the parts I wasn't already doing. My plans were in a task list nobody else could see, the tests only ran when I remembered, and the one measured result I had for the screen was a paragraph in the README.
 
 ## Done when
 
@@ -18,7 +18,7 @@ The same plan covered two things outside this repo. One is a table in [field-ai-
 ## Rules
 
 - Nothing here changes what the scanner does. No edits to the screen, the analysis or the report.
-- No real listings, names or numbers from the company go in.
+- No company, client or coworker names, and no real listings.
 
 ## Not doing
 
@@ -26,6 +26,11 @@ The same plan covered two things outside this repo. One is a table in [field-ai-
 
 ## How it went
 
-1. Done. Read back after the push. `plans/`, `PROJECT_NOTES.md`, `CHANGELOG.md` and `runs/2026-12-06/` are all on main.
-2. Done. The push to main ran green. Then a throwaway branch with the grader broken on purpose ran red at the test step. That same commit fails 6 of the 43 tests when I run it locally.
-3. Done. The self-test plants 13 wrong answers and catches 13. With the grader broken on purpose it stopped catching them, which is the whole reason it's there.
+1. Done. Read back after the push. `plans/`, `PROJECT_NOTES.md`, `CHANGELOG.md` and the run records are all on main.
+2. Done. The push to main ran green. Then a throwaway branch with the grader broken on purpose ran red at the test step. There were 43 tests at that point and that commit failed 6 of them.
+3. Done, on the second try. The first version of the self-test planted 13 wrong answers and caught 13, and with the grader broken on purpose it caught 2 of the 13 and failed. Then a second reviewer that hadn't seen the build found a hole. A run with nothing in it came back as a pass, and the self-test never planted that. The grader fails that now, along with a misspelled stage name, a run where a model call errored and answers in the wrong shape. All of them are planted cases, and it's 21 planted and 21 caught.
+
+Two things didn't go the way this plan said.
+
+- The first-screen plan got written up here as not built. It had gone live the day before, and the task list it was written from was behind. The plan, the README and the changelog got corrected the same day.
+- The December 14 run record has two counts in it from the real scanner, 178 listings and 3 kept. No names and no listings.

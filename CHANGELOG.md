@@ -11,11 +11,14 @@ What changed in this repo and when, newest first. The scanner I run has a longer
 Nothing in this one changes what the scanner does. Plan: [plans/2026-12-15-process-files.md](plans/2026-12-15-process-files.md).
 
 - Added `plans/`. Every change gets a dated plan with a definition of done before it gets built.
-- Added `checks/`. `expected.json` has the right answer for each sample listing, and `grade.py` grades a run against it. `grade.py --self-test` hands the grader wrong answers and makes sure it catches every one.
+- Added `checks/`. `expected.json` has the right answer for each sample listing, and `grade.py` grades a run against it. `grade.py --self-test` hands the grader wrong runs and makes sure it catches every one.
+- A second reviewer found that the first version of the grader passed a run with nothing in it. Fixed the same day. The grader also fails a misspelled stage name, a run where a model call errored and answers in the wrong shape now, and each of those is a planted case in the self-test.
 - Added `runs/` with the records of the December 6 run and the December 14 re-screen. Graded, the December 6 run fails on the liner job.
 - Added `PROJECT_NOTES.md`, the notes Claude gets pointed at before it touches anything here.
 - The tests run on every push now, and the result shows at the top of the README.
-- 16 new tests for the grader. 43 in all, up from 27.
+- 24 new tests for the grader. 51 in all, up from 27.
+- README: the first screen's status, a section on grading the screen, and "What's different from the one I run" now says this repo is the scanner as it ran until December 14, 2026.
+- Two comments in `scanner.py` got a date put on them. Nothing about what it does changed.
 
 ## 2026-12-06
 

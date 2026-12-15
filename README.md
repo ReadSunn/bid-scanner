@@ -27,7 +27,7 @@ flowchart LR
 
 - **Tier 1** is a small model that reads the first 1,000 characters of the listing and the first 3,000 of the specs and answers one word. It costs a fraction of a cent a listing. If the call errors the listing gets flagged anyway, since an extra tier 2 read costs a lot less than losing a bid to a timeout.
 - **Tier 2** is a large model that only reads what tier 1 flagged. It gets up to 60,000 characters of spec text and writes back JSON with the priority, whether we'd use our own equipment or rent, the bid date, a recommendation and the catches.
-- **The fit profile** is the `SCOPE` block at the top of `scanner.py`, and both tiers work from it. It's my company's, with the names, where we're based, the dollar limits and the crew size taken out.
+- **The fit profile** is the `SCOPE` block at the top of `scanner.py`, and both tiers work from it. It's my company's as it stood until December 14, 2026, with the names, where we're based, the dollar limits and the crew size taken out.
 - **Documents.** Spec books, addenda and proposals get read up to 60 pages each. Drawings only get their first two pages, because they cost a lot to read and say very little about scope.
 - **The seen list** is how the weekly run only looks at listings it hasn't read yet. `--full` starts it over.
 - **The status file.** Every run that gets as far as the listings writes `data/scan_status.json`, and the scheduled task reads that file to see how the run went. If the file's missing or older than the run, the run crashed.
@@ -38,7 +38,7 @@ flowchart LR
 | `OK_NO_NEW` | 0 | Nothing new since the last run. |
 | `ZERO_PROJECTS` | 3 | The run got no listings at all, so something upstream broke. The seen list is left alone. |
 
-The full scanner has one more, `LOGIN_FAILED` with exit code 2, in the half that isn't here.
+The full scanner has two more. `LOGIN_FAILED` with exit code 2 is in the half that isn't here, and `API_ERRORS` came in with the new screen on December 14, 2026.
 
 ## Running it
 
@@ -68,7 +68,7 @@ Whether we can meet an experience clause or get a bond is a call for my partners
 
 I checked how much this matters against a saved snapshot of 229 real listings. The screen flagged 2 of them. A second question that only asks whether the work is one of our trades, and leaves bonding and experience to tier 2, flagged 6. Between them that's 7 of 229, so the fix I've tested is to ask both and send a listing on if either one says yes. The second question also flags the big federal tank job in the samples, so tier 2 has to be the one that throws that out, and it did when I tried it. I haven't read the extra five real listings yet.
 
-That two-question fix never went in. On December 14, 2026 the scanner I run got a bigger change. Tier 1 now only asks whether a job is our kind of liner work, and bonding, experience, size and schedule go to tier 2 as flags. Before the swap all 178 open listings went through both screens, and the old one kept 0 where the new one kept 3. The plan and how it went are in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md).
+That two-question fix never went in. On December 14, 2026 the scanner I run got a bigger change. Tier 1 got narrower and only asks whether a job is our kind of work, and bonding, experience, size and schedule go to tier 2 as flags. Before the swap all 178 open listings went through the new screen and it kept 3. The old screen had kept none of them. The plan, and which parts of it are proved so far, are in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md).
 
 This repo still has the old screen, so everything above is still true of the code here. `python checks/grade.py runs/2026-12-06/answers.json` fails on the liner job, and it's going to keep failing until the new screen is brought in. The numbers are in the [December 6](runs/2026-12-06/README.md) and [December 14](runs/2026-12-14/README.md) run records.
 
@@ -85,35 +85,40 @@ pip install pytest reportlab
 pytest
 ```
 
-There are 43 tests, and they run on every push. They swap the model for a fake, so they run without a key.
+There are 51 tests, and they run on every push. They swap the model for a fake, so they run without a key.
 
 27 of them are on the pipeline. They cover the screen's flag-on-error rule, the slice of text tier 1 sees, the text caps, the seen list, the three statuses, the document page caps and the order of the briefing. One of them shows what a dead API key looks like from the outside, with every listing flagged and none relevant. That's the pattern [the run procedure](https://github.com/ReadSunn/claude-skill-library/blob/main/skills/bid-scan-run/SKILL.md) checks for before it reports anything. That procedure is written for the full scanner, so it mentions a few things this half doesn't have.
 
-The other 16 are on the grader, which is the thing that tells me whether the screen got the sample listings right.
+The other 24 are on the grader, which is the thing that tells me whether the screen got the sample listings right.
 
 ## Grading the screen
 
-`checks/expected.json` has the right answer for each of the seven sample listings, with a line on why. Two of them aren't graded, and the file says why for those too.
+`checks/expected.json` has the right answer for each of the seven sample listings, with a line on why. They're the right answers for the profile in this repo.
 
 ```
 python checks/grade.py runs/2026-12-06/answers.json    grade a saved run
-python checks/grade.py --live --repeat 10              run the real screen ten times and grade every pass (needs a key)
+python checks/grade.py --live --repeat 10 --analysis   run both tiers ten times and grade every pass (needs a key)
 python checks/grade.py --self-test                     check the grader itself
 ```
 
-The self-test is there because a check that can't fail isn't checking anything. It hands the grader 13 wrong answers on purpose, one at a time, and it only passes if every one gets caught. It runs on every push with the tests. One of the tests swaps in a grader that passes everything and makes sure the self-test catches that too.
+The self-test is there so I know the grader can fail. It hands the grader runs that are wrong on purpose, one at a time, and it only passes if every one gets caught. That's each right answer flipped, plus an empty run, a misspelled stage name, a run where a model call errored and a few more. It runs on every push with the tests. One of the tests swaps in a grader that passes everything and makes sure the self-test catches that too.
 
-I haven't run `--live` against the real models yet, only against the fake. Its first real run comes when the new screen is brought into this repo.
+A second reviewer found a hole in the first version the day it was written. A run with nothing in it came back as a pass. That's a planted case now.
+
+I haven't run `--live` against the real models yet, only against the fake. Its first real run comes when the new screen is brought into this repo. A live run fails if any model call errors, because the screen flags a listing when its call errors and that would look like a yes.
 
 ## How changes get made
 
-- [plans/](plans/README.md) has a dated plan for every change, with a definition of done that's written before anything gets built.
+- [plans/](plans/README.md) has the dated plans. From December 15, 2026 on, a change gets its plan and its definition of done in there before it gets built.
 - [runs/](runs/README.md) has a dated folder for every measured run. A number on this page should trace back to one.
 - [CHANGELOG.md](CHANGELOG.md) is what changed and when.
 - [PROJECT_NOTES.md](PROJECT_NOTES.md) is what Claude gets pointed at before it touches anything here: where things are, the decisions already made and what's bitten me.
 
 ## What's different from the one I run
 
+This repo is the scanner as I ran it until December 14, 2026.
+
+- The screen question and the fit profile are the old ones. The scanner I run got a new screen and profile that day, with tier 2 scoring and labeling each job, a saved file of tier 1's answers for every run and the `API_ERRORS` status. None of that is here yet.
 - The login and the scraper are gone, and the listings come from a file.
 - The fit profile has the names, where we're based, the dollar limits and the crew size taken out.
 - Listings are remembered by their own id when they have one. The one I run reads the id out of the plan room's link.
@@ -121,7 +126,7 @@ I haven't run `--live` against the real models yet, only against the fake. Its f
 - Paths are relative to the repo and the config moved to `~/.bid-scanner`. The key can come from an environment variable, the mail server has no default, and the old fallback to a config file beside the script is gone.
 - The run was one long function. I broke it into smaller ones so the tests could drive it, and the tests are new.
 
-Past those, the screen question, the analysis prompt, the text limits and the run logic are the same as what runs every week.
+Past those, the screen question, the analysis prompt, the text limits and the run logic are the same as what ran every week until December 14, 2026.
 
 ## License
 
