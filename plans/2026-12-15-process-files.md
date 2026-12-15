@@ -23,3 +23,9 @@ The same plan covered two things outside this repo. One is a table in [field-ai-
 ## Not doing
 
 - The first-screen fix. That's [its own plan](2026-12-09-first-screen-fix.md).
+
+## How it went
+
+1. Done. Read back after the push. `plans/`, `PROJECT_NOTES.md`, `CHANGELOG.md` and `runs/2026-12-06/` are all on main.
+2. Done. The push to main ran green. Then a throwaway branch with the grader broken on purpose ran red at the test step. That same commit fails 6 of the 43 tests when I run it locally.
+3. Done. The self-test plants 13 wrong answers and catches 13. With the grader broken on purpose it stopped catching them, which is the whole reason it's there.
