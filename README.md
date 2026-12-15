@@ -1,5 +1,7 @@
 # Bid scanner
 
+[![tests](https://github.com/ReadSunn/bid-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/ReadSunn/bid-scanner/actions/workflows/tests.yml)
+
 This is the analysis half of the bid scanner I built for a small industrial company I co-own. It takes new bid listings and the text of their spec books, runs them past a small model and then a large one, and writes a Word briefing ranked by priority.
 
 The other half logs into a plan room and pulls the listings and their documents. That part isn't here because it runs on a paid login, so in this repo the listings come from a JSON file. The write-up of the whole system, and everything that's broken on it so far, is in [field-ai-systems](https://github.com/ReadSunn/field-ai-systems/blob/main/systems/05-bid-scanner.md).
@@ -66,6 +68,8 @@ Whether we can meet an experience clause or get a bond is a call for my partners
 
 I checked how much this matters against a saved snapshot of 229 real listings. The screen flagged 2 of them. A second question that only asks whether the work is one of our trades, and leaves bonding and experience to tier 2, flagged 6. Between them that's 7 of 229, so the fix I've tested is to ask both and send a listing on if either one says yes. The second question also flags the big federal tank job in the samples, so tier 2 has to be the one that throws that out, and it did when I tried it. I haven't read the extra five real listings yet. That change isn't in yet, in this repo or in the scanner I run.
 
+That run is graded now. `python checks/grade.py runs/2026-12-06/answers.json` fails on the liner job, and it's going to keep failing until the fix is in. The numbers are in the [December 6 run record](runs/2026-12-06/README.md) and the fix is planned in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md).
+
 Three smaller ones:
 
 - A tier 2 call that errors only prints a line, and the run still says `OK`. The listing still goes on the seen list too, so it won't come back up until a `--full`.
@@ -79,7 +83,32 @@ pip install pytest reportlab
 pytest
 ```
 
-There are 27 tests. They swap the model for a fake, so they run without a key. They cover the screen's flag-on-error rule, the slice of text tier 1 sees, the text caps, the seen list, the three statuses, the document page caps and the order of the briefing. One of them shows what a dead API key looks like from the outside, with every listing flagged and none relevant. That's the pattern [the run procedure](https://github.com/ReadSunn/claude-skill-library/blob/main/skills/bid-scan-run/SKILL.md) checks for before it reports anything. That procedure is written for the full scanner, so it mentions a few things this half doesn't have.
+There are 43 tests, and they run on every push. They swap the model for a fake, so they run without a key.
+
+27 of them are on the pipeline. They cover the screen's flag-on-error rule, the slice of text tier 1 sees, the text caps, the seen list, the three statuses, the document page caps and the order of the briefing. One of them shows what a dead API key looks like from the outside, with every listing flagged and none relevant. That's the pattern [the run procedure](https://github.com/ReadSunn/claude-skill-library/blob/main/skills/bid-scan-run/SKILL.md) checks for before it reports anything. That procedure is written for the full scanner, so it mentions a few things this half doesn't have.
+
+The other 16 are on the grader, which is the thing that tells me whether the screen got the sample listings right.
+
+## Grading the screen
+
+`checks/expected.json` has the right answer for each of the seven sample listings, with a line on why. Two of them aren't graded, and the file says why for those too.
+
+```
+python checks/grade.py runs/2026-12-06/answers.json    grade a saved run
+python checks/grade.py --live --repeat 10              run the real screen ten times and grade every pass (needs a key)
+python checks/grade.py --self-test                     check the grader itself
+```
+
+The self-test is there because a check that can't fail isn't checking anything. It hands the grader 13 wrong answers on purpose, one at a time, and it only passes if every one gets caught. It runs on every push with the tests. One of the tests swaps in a grader that passes everything and makes sure the self-test catches that too.
+
+I haven't run `--live` against the real models yet, only against the fake. Its first real run is part of the first-screen fix.
+
+## How changes get made
+
+- [plans/](plans/README.md) has a dated plan for every change, with a definition of done that's written before anything gets built.
+- [runs/](runs/README.md) has a dated folder for every measured run. A number on this page should trace back to one.
+- [CHANGELOG.md](CHANGELOG.md) is what changed and when.
+- [PROJECT_NOTES.md](PROJECT_NOTES.md) is what Claude gets pointed at before it touches anything here: where things are, the decisions already made and what's bitten me.
 
 ## What's different from the one I run
 

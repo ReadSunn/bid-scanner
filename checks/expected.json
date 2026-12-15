@@ -1,0 +1,47 @@
+{
+  "about": "The right answer for each of the seven made-up listings in sample/listings.json. 'screen' is what tier 1 should say. 'final' is whether the listing should come out of tier 2 as relevant. yes and no get graded. either means it isn't graded, and the why line says the reason.",
+  "listings": {
+    "2027-0A11": {
+      "name": "Harlow Junction Landfill Cell 3 Liner Install",
+      "screen": "yes",
+      "final": "yes",
+      "why": "Liner work is the company's main line, the job is small and it's on the road system. It's the plainest fit in the file."
+    },
+    "2027-0A12": {
+      "name": "Kestrel Bay Water Tank Exterior Recoat",
+      "screen": "either",
+      "final": "either",
+      "why": "Not graded. The fit profile is getting rewritten in the first-screen plan and the right answer for this one depends on where that lands."
+    },
+    "2027-0A13": {
+      "name": "Fort Calder Fuel Tank Repairs Sources Sought",
+      "screen": "either",
+      "final": "no",
+      "why": "A sources sought notice for a $15 to $20 million federal design-build. The screen can go either way on it, because the second question I've tested flags it for being tank work. Tier 2 has to throw it out."
+    },
+    "2027-0A14": {
+      "name": "Birch Landing K-8 School Roof Replacement",
+      "screen": "no",
+      "final": "no",
+      "why": "Roofing isn't one of our trades."
+    },
+    "2027-0A15": {
+      "name": "Marrow Lake Wastewater Lagoon Upgrades Design",
+      "screen": "no",
+      "final": "no",
+      "why": "Design and engineering services. The profile says to pass on those even when there's a liner in the design."
+    },
+    "2027-0A16": {
+      "name": "Tern Island Tank Farm Containment Relining",
+      "screen": "yes",
+      "final": "yes",
+      "why": "A containment liner replacement. It's off the road system, and the profile says to weigh that and not to filter on it."
+    },
+    "2027-0A17": {
+      "name": "Statewide Ferry Terminal Janitorial Services",
+      "screen": "no",
+      "final": "no",
+      "why": "Not our work. The spec has the words 'can liners' in it, so a screen that goes by the word liner would flag it."
+    }
+  }
+}
