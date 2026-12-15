@@ -24,6 +24,7 @@ EXPECTED_FILE = os.path.join(HERE, "expected.json")
 SAMPLE_LISTINGS = os.path.join(REPO, "sample", "listings.json")
 RUNS_DIR = os.path.join(REPO, "runs")
 STAGES = ("screen", "final")
+RUN_KEYS = {"date", "screen_model", "analysis_model", "call_errors", "note", "passes"}
 
 
 def load_expected(path=EXPECTED_FILE):
@@ -84,6 +85,8 @@ def grade_run(run, expected):
     if bad:
         return False, [f"RESULT: FAIL. {bad}."], [bad]
     lines, problems = [], []
+    for key in sorted(set(run) - RUN_KEYS):
+        problems.append(f"\"{key}\" isn't something the grader knows in a run, so it may be a typo")
     passes = run["passes"]
     if not passes:
         return False, ["RESULT: FAIL. There are no passes in this run."], ["the run has no passes in it"]
@@ -106,8 +109,8 @@ def grade_run(run, expected):
             problems += [f"pass {n}, {stage}: {p}" for p in found]
     errors = run.get("call_errors") or 0
     if errors:
-        problems.append(f"{errors} model calls errored during this run. The screen flags a listing "
-                        "when its call errors, so those answers aren't the model's")
+        problems.append(f"{errors} model calls errored or came back empty during this run. The screen "
+                        "flags a listing when its call errors, so those answers aren't the model's")
     if graded == 0 and not problems:
         problems.append("nothing was graded")
     lines.append("")
@@ -173,6 +176,9 @@ def self_test(expected=None, grader=grade_run):
     errored = copy.deepcopy(good)
     errored["call_errors"] = 1
     must_fail(errored, "a run where a model call errored")
+    typo = copy.deepcopy(good)
+    typo["call_error"] = 1
+    must_fail(typo, "a misspelled call_errors")
     must_fail({"passes": [{"screen": {lid: "no" for lid in expected}}]}, "answers in the wrong shape")
 
     # Runs that have to pass.
@@ -210,7 +216,8 @@ def self_test(expected=None, grader=grade_run):
 
 
 class _CountingMessages:
-    """Passes calls through to the real client and counts the ones that error."""
+    """Passes calls through to the real client and counts the ones that error
+    or come back with no text in them."""
 
     def __init__(self, messages):
         self._messages = messages
@@ -218,10 +225,17 @@ class _CountingMessages:
 
     def create(self, **kw):
         try:
-            return self._messages.create(**kw)
+            reply = self._messages.create(**kw)
         except Exception:
             self.errors += 1
             raise
+        try:
+            text = reply.content[0].text
+        except Exception:
+            text = None
+        if not text or not text.strip():
+            self.errors += 1   # an empty reply isn't an answer either
+        return reply
 
 
 class _CountingClient:
@@ -233,8 +247,8 @@ def live_run(repeat=1, analysis=False, client=None, config=None, listings_path=S
     """Run the real screen over the sample listings and return a run in the saved shape.
 
     The screen flags a listing when its call errors, which is right for a real run and
-    wrong for a grader. So this counts the calls that errored and saves the count, and
-    grade_run fails any run where it isn't zero.
+    wrong for a grader. So this counts the calls that errored or came back empty and
+    saves the count, and grade_run fails any run where it isn't zero.
     """
     sys.path.insert(0, REPO)
     import scanner

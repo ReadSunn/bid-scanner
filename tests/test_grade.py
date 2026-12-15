@@ -199,21 +199,26 @@ class FakeReply:
 class FakeMessages:
     """Tier 1 asks for 10 tokens and tier 2 for 1500, which is how this tells them apart."""
 
-    def __init__(self, screen_yes, relevant, fails_on=()):
+    def __init__(self, screen_yes, relevant, fails_on=(), empty_on=(), empty_content=()):
         self.screen_yes, self.relevant, self.fails_on = set(screen_yes), set(relevant), set(fails_on)
+        self.empty_on, self.empty_content = set(empty_on), list(empty_content)
 
     def create(self, model, max_tokens, messages):
         name = re.search(r"PROJECT: (.*)", messages[0]["content"]).group(1)
         if name in self.fails_on:
             raise RuntimeError("529 overloaded")
+        if name in self.empty_on:
+            reply = FakeReply("")
+            reply.content = self.empty_content
+            return reply
         if max_tokens == 10:
             return FakeReply("YES" if name in self.screen_yes else "NO")
         return FakeReply(json.dumps({"relevant": name in self.relevant, "name": name}))
 
 
 class FakeClient:
-    def __init__(self, screen_yes=(), relevant=(), fails_on=()):
-        self.messages = FakeMessages(screen_yes, relevant, fails_on)
+    def __init__(self, screen_yes=(), relevant=(), fails_on=(), **kw):
+        self.messages = FakeMessages(screen_yes, relevant, fails_on, **kw)
 
 
 def names(*ids):
@@ -252,6 +257,31 @@ def test_a_live_run_fails_when_a_model_call_errors():
     assert run["call_errors"] == 10
     ok, _, problems = grade.grade_run(run, EXPECTED)
     assert not ok and any("10 model calls errored" in p for p in problems)
+
+
+def test_a_live_run_fails_when_a_reply_comes_back_empty():
+    """Found on the second review pass. A reply with nothing in it makes the screen
+    flag the listing, and a reply that's only blank text reads as a no. Neither one
+    is the model answering."""
+    others = [n for n in RIGHT_SCREEN_NAMES if n != EXPECTED[LINER_JOB]["name"]]
+    no_blocks = FakeClient(screen_yes=others, empty_on=names(LINER_JOB))
+    run = grade.live_run(repeat=2, client=no_blocks, config={})
+    assert run["call_errors"] == 2
+    assert not grade.grade_run(run, EXPECTED)[0]
+
+    blank_text = FakeClient(screen_yes=RIGHT_SCREEN_NAMES, empty_on=names(FEDERAL_JOB),
+                            empty_content=[type("Block", (), {"text": "  "})()])
+    run = grade.live_run(client=blank_text, config={})
+    assert run["passes"][0]["screen"] == sorted(RIGHT_SCREEN)
+    assert run["call_errors"] == 1
+    assert not grade.grade_run(run, EXPECTED)[0]
+
+
+def test_a_misspelled_call_errors_fails():
+    run = run_of(RIGHT_SCREEN, RIGHT_FINAL)
+    run["call_error"] = 3
+    ok, _, problems = grade.grade_run(run, EXPECTED)
+    assert not ok and "call_error" in problems[0]
 
 
 def test_saving_twice_on_one_day_keeps_both_runs(tmp_path):

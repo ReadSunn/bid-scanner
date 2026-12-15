@@ -60,7 +60,7 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 - **The fake model in the tests tells the tiers apart by token cap.** Tier 1 asks for 10 and tier 2 for 1500. Change either number in `scanner.py` and the fakes in `tests/` have to change with it.
 - **The samples and the expected answers have to match.** There's a test that fails if a listing is in one and not the other. The expected answers are for the profile in this repo, so they change in the same commit the profile does.
 - **The first grader passed an empty run.** A run with nothing in it came back as a pass. A second reviewer caught it the day it was written, and it's a planted case in the self-test now.
-- **A live grading run can pass on an error.** The screen flags a listing when its call errors, which looks like a yes. `grade.py --live` counts the calls that errored and fails the run if there were any.
+- **A live grading run can pass on an error.** The screen flags a listing when its call errors, which looks like a yes. `grade.py --live` counts the calls that errored or came back empty and fails the run if there were any.
 
 ## What hasn't been done
 

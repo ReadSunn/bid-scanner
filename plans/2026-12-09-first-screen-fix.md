@@ -35,6 +35,8 @@ The first fix I tested, on December 6, gave tier 1 a second question that only a
 
 ## Steps
 
+These are the steps from the December 9 version.
+
 1. Rewrite the profile and the screen on a copy. [auto]
 2. Run the checks on the saved snapshot, the made-up jobs and the decoys. Each made-up job goes through tier 1 ten times. [auto, stops if one of ours fails]
 3. Build one preview briefing. [my eye]
@@ -45,7 +47,7 @@ The first fix I tested, on December 6, gave tier 1 a second question that only a
 
 Built on a copy on December 9 and swapped in on December 14, 2026. This is from my notes the day it went live, and where the notes don't say, this says so.
 
-- **Line 1.** Not proved. Before the swap all 178 open listings went through the new screen and it kept 3. The old screen had kept none of them. That shows the new screen finds jobs the old one didn't. It doesn't show it catches every one, because nobody read the 175 it dropped.
+- **Line 1.** Not proved. Before the swap all 178 open listings went through the new screen and it kept 3. The old screen had kept none of them. That shows the new screen finds jobs the old one didn't. It doesn't show it catches every one. I don't have it written down that anybody read the 175 it dropped.
 - **Lines 2, 3 and 5.** Not proved. The new screen and the labels are in. I don't have the counts for the made-up jobs and the decoys written down.
 - **Line 4.** Not on record. I gave the go after the re-screen. I don't have it written down that I looked at a preview briefing first.
 - **Line 6.** Done. Every run now saves tier 1's answers to a file of its own.

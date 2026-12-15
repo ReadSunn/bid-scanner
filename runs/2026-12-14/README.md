@@ -16,7 +16,7 @@ The listings are real, so they aren't here and neither are the three that came t
 
 ## What this doesn't show
 
-- Nobody read the 175 the new screen dropped, so this doesn't show it catches every job it should.
+- I don't have it written down that anybody read the 175 the new screen dropped, so this doesn't show it catches every job it should.
 - I don't have the counts for the made-up jobs and the decoys written down.
 - There's nothing here to grade. The sample listings in this repo haven't been through the new screen.
 

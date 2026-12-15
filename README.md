@@ -85,11 +85,11 @@ pip install pytest reportlab
 pytest
 ```
 
-There are 51 tests, and they run on every push. They swap the model for a fake, so they run without a key.
+There are 53 tests, and they run on every push. They swap the model for a fake, so they run without a key.
 
 27 of them are on the pipeline. They cover the screen's flag-on-error rule, the slice of text tier 1 sees, the text caps, the seen list, the three statuses, the document page caps and the order of the briefing. One of them shows what a dead API key looks like from the outside, with every listing flagged and none relevant. That's the pattern [the run procedure](https://github.com/ReadSunn/claude-skill-library/blob/main/skills/bid-scan-run/SKILL.md) checks for before it reports anything. That procedure is written for the full scanner, so it mentions a few things this half doesn't have.
 
-The other 24 are on the grader, which is the thing that tells me whether the screen got the sample listings right.
+The other 26 are on the grader, which is the thing that tells me whether the screen got the sample listings right.
 
 ## Grading the screen
 
@@ -105,7 +105,7 @@ The self-test is there so I know the grader can fail. It hands the grader runs t
 
 A second reviewer found a hole in the first version the day it was written. A run with nothing in it came back as a pass. That's a planted case now.
 
-I haven't run `--live` against the real models yet, only against the fake. Its first real run comes when the new screen is brought into this repo. A live run fails if any model call errors, because the screen flags a listing when its call errors and that would look like a yes.
+I haven't run `--live` against the real models yet, only against the fake. Its first real run comes when the new screen is brought into this repo. A live run fails if any model call errors or comes back empty, because the screen flags a listing when its call errors and that would look like a yes.
 
 ## How changes get made
 
@@ -126,7 +126,7 @@ This repo is the scanner as I ran it until December 14, 2026.
 - Paths are relative to the repo and the config moved to `~/.bid-scanner`. The key can come from an environment variable, the mail server has no default, and the old fallback to a config file beside the script is gone.
 - The run was one long function. I broke it into smaller ones so the tests could drive it, and the tests are new.
 
-Past those, the screen question, the analysis prompt, the text limits and the run logic are the same as what ran every week until December 14, 2026.
+Past those, the screen question, the analysis prompt, the text limits and the run logic are the same as what ran until December 14, 2026.
 
 ## License
 
