@@ -4,7 +4,7 @@ What changed in this repo and when, newest first. The scanner I run has a longer
 
 ## Not in yet
 
-- The first-screen fix. It's planned in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md) and the graded check fails on it until it's built.
+- The new first screen. It went live in the scanner I run on December 14, 2026 and it hasn't been brought into this repo yet. The plan and how it went are in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md). Until it's here, the graded check keeps failing on the liner job.
 
 ## 2026-12-15
 
@@ -12,7 +12,7 @@ Nothing in this one changes what the scanner does. Plan: [plans/2026-12-15-proce
 
 - Added `plans/`. Every change gets a dated plan with a definition of done before it gets built.
 - Added `checks/`. `expected.json` has the right answer for each sample listing, and `grade.py` grades a run against it. `grade.py --self-test` hands the grader wrong answers and makes sure it catches every one.
-- Added `runs/` with the record of the December 6 run. Graded, that run fails on the liner job.
+- Added `runs/` with the records of the December 6 run and the December 14 re-screen. Graded, the December 6 run fails on the liner job.
 - Added `PROJECT_NOTES.md`, the notes Claude gets pointed at before it touches anything here.
 - The tests run on every push now, and the result shows at the top of the README.
 - 16 new tests for the grader. 43 in all, up from 27.

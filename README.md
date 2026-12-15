@@ -66,9 +66,11 @@ I ran the seven sample listings through it and tier 1 turned down the landfill l
 
 Whether we can meet an experience clause or get a bond is a call for my partners and me to make. Tier 1 was making it with one word, and once it says no the listing goes on the seen list and doesn't come back up. When I handed the same listing straight to tier 2 it rated it high priority and listed the experience clause and the bond as things to verify before bidding, which is the answer I want.
 
-I checked how much this matters against a saved snapshot of 229 real listings. The screen flagged 2 of them. A second question that only asks whether the work is one of our trades, and leaves bonding and experience to tier 2, flagged 6. Between them that's 7 of 229, so the fix I've tested is to ask both and send a listing on if either one says yes. The second question also flags the big federal tank job in the samples, so tier 2 has to be the one that throws that out, and it did when I tried it. I haven't read the extra five real listings yet. That change isn't in yet, in this repo or in the scanner I run.
+I checked how much this matters against a saved snapshot of 229 real listings. The screen flagged 2 of them. A second question that only asks whether the work is one of our trades, and leaves bonding and experience to tier 2, flagged 6. Between them that's 7 of 229, so the fix I've tested is to ask both and send a listing on if either one says yes. The second question also flags the big federal tank job in the samples, so tier 2 has to be the one that throws that out, and it did when I tried it. I haven't read the extra five real listings yet.
 
-That run is graded now. `python checks/grade.py runs/2026-12-06/answers.json` fails on the liner job, and it's going to keep failing until the fix is in. The numbers are in the [December 6 run record](runs/2026-12-06/README.md) and the fix is planned in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md).
+That two-question fix never went in. On December 14, 2026 the scanner I run got a bigger change. Tier 1 now only asks whether a job is our kind of liner work, and bonding, experience, size and schedule go to tier 2 as flags. Before the swap all 178 open listings went through both screens, and the old one kept 0 where the new one kept 3. The plan and how it went are in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md).
+
+This repo still has the old screen, so everything above is still true of the code here. `python checks/grade.py runs/2026-12-06/answers.json` fails on the liner job, and it's going to keep failing until the new screen is brought in. The numbers are in the [December 6](runs/2026-12-06/README.md) and [December 14](runs/2026-12-14/README.md) run records.
 
 Three smaller ones:
 
@@ -101,7 +103,7 @@ python checks/grade.py --self-test                     check the grader itself
 
 The self-test is there because a check that can't fail isn't checking anything. It hands the grader 13 wrong answers on purpose, one at a time, and it only passes if every one gets caught. It runs on every push with the tests. One of the tests swaps in a grader that passes everything and makes sure the self-test catches that too.
 
-I haven't run `--live` against the real models yet, only against the fake. Its first real run is part of the first-screen fix.
+I haven't run `--live` against the real models yet, only against the fake. Its first real run comes when the new screen is brought into this repo.
 
 ## How changes get made
 

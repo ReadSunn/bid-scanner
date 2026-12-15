@@ -47,11 +47,12 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 - **Drawings get two pages, specs get 60.** Total spec text per listing is capped at 60,000 characters.
 - **Secrets live in the user profile.** `~/.bid-scanner/config.json`, or the `ANTHROPIC_API_KEY` environment variable. Never next to the code.
 - **The seen list goes by the listing's own id.** It falls back to the end of the link when there isn't one.
-- **Bonds and experience clauses are for my partners and me to judge.** No tier gets to turn a job down over them. The first screen still does, and that's the open plan.
+- **Bonds and experience clauses are for my partners and me to judge.** No tier gets to turn a job down over them. The screen in this repo still does. The scanner I run was fixed on December 14, 2026, and bringing that fix into this repo is the open work.
 
 ## Things that have bitten me
 
-- **The first screen makes calls it shouldn't.** It turned down the plainest liner job in the samples on a guess about bonding and experience. The record is in `runs/2026-12-06/` and the plan is in `plans/2026-12-09-first-screen-fix.md`.
+- **The first screen in this repo makes calls it shouldn't.** It turned down the plainest liner job in the samples on a guess about bonding and experience. The record is in `runs/2026-12-06/`, and the plan and how the fix went are in `plans/2026-12-09-first-screen-fix.md`.
+- **This repo can fall behind the scanner I run.** The new screen went live there on December 14, 2026 and this repo still said it wasn't built the next day. Check the plan's status against the real scanner before writing anything about what's live.
 - **A dead API key looks like a quiet week.** Every screen call errors, so everything gets flagged, nothing comes back relevant and the status still says `OK`. There's a test that shows the pattern. The check for it lives in the run procedure and not in this script.
 - **A tier 2 error only prints a line.** The run still says `OK` and the listing still goes on the seen list, so it won't come back until a `--full`.
 - **Turned-down listings only show in the console.** A week with zero flags is hard to check afterward.
@@ -61,4 +62,5 @@ The analysis half of a bid scanner. It reads bid listings from a JSON file, scre
 
 ## What hasn't been done
 
-- `python checks/grade.py --live` has only been run against a fake model. Its first real run is part of the first-screen fix.
+- The new screen and profile haven't been brought into this repo.
+- `python checks/grade.py --live` has only been run against a fake model. Its first real run comes when the new screen is here.

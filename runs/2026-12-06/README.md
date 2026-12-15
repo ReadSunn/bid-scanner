@@ -42,4 +42,4 @@ It fails. 2 wrong out of 11 graded, and both are the liner job, once at the scre
 
 ## What happens next
 
-The fix is planned in [plans/2026-12-09-first-screen-fix.md](../../plans/2026-12-09-first-screen-fix.md). This run stays a fail. The next run after the fix goes in gets its own dated folder.
+The fix went live in the scanner I run on December 14, 2026, and the plan and how it went are in [plans/2026-12-09-first-screen-fix.md](../../plans/2026-12-09-first-screen-fix.md). The code in this repo is still the old screen, so this run stays a fail. When the new screen comes into this repo, that run gets its own dated folder.

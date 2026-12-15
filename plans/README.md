@@ -13,4 +13,4 @@ Every done-when line ends with how it gets proved:
 | Plan | Status |
 |---|---|
 | [2026-12-15 Process files](2026-12-15-process-files.md) | Built |
-| [2026-12-09 First-screen fix](2026-12-09-first-screen-fix.md) | Agreed, not built yet |
+| [2026-12-09 First-screen fix](2026-12-09-first-screen-fix.md) | Live in the scanner I run since December 14, 2026. Not in this repo yet |
