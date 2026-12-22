@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-06",
+  "screen_model": "claude-haiku-4-5",
+  "analysis_model": "claude-opus-4-8",
+  "note": "Worked out from sample/results.json. That run scanned all seven listings, flagged two and both came back relevant, so the other five were turned down by the screen.",
+  "passes": [
+    {
+      "screen": ["2027-0A12", "2027-0A16"],
+      "final": ["2027-0A12", "2027-0A16"]
+    }
+  ]
+}

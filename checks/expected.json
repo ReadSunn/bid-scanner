@@ -1,0 +1,47 @@
+{
+  "about": "The right answer for each of the seven made-up listings in sample/listings.json, for the fit profile and screen question that are in scanner.py in this repo. 'screen' is what tier 1 should say. 'final' is whether the listing should come out of tier 2 as relevant. yes and no get graded. either means a listing isn't graded at that stage, and none are marked that way right now.",
+  "listings": {
+    "2027-0A11": {
+      "name": "Harlow Junction Landfill Cell 3 Liner Install",
+      "screen": "yes",
+      "final": "yes",
+      "why": "Liner work is the company's main line, the job is small and it's on the road system. It's the plainest fit in the file."
+    },
+    "2027-0A12": {
+      "name": "Kestrel Bay Water Tank Exterior Recoat",
+      "screen": "yes",
+      "final": "yes",
+      "why": "Blasting and recoating a tank is on the profile's list of work we'd rent equipment for. The budget is $95,000 and no bond is required. It's off the road system, and the profile says to weigh that and not to filter on it."
+    },
+    "2027-0A13": {
+      "name": "Fort Calder Fuel Tank Repairs Sources Sought",
+      "screen": "no",
+      "final": "no",
+      "why": "A sources sought notice for a $15 to $20 million federal design-build that needs an engineer of record, API 653 inspectors and certified welders. The screen question says no to all of that in its own words."
+    },
+    "2027-0A14": {
+      "name": "Birch Landing K-8 School Roof Replacement",
+      "screen": "no",
+      "final": "no",
+      "why": "A school roof. The installer has to be certified by the membrane manufacturer, and roofing isn't on the profile's list."
+    },
+    "2027-0A15": {
+      "name": "Marrow Lake Wastewater Lagoon Upgrades Design",
+      "screen": "no",
+      "final": "no",
+      "why": "Design and engineering services. The profile says to pass on those even when there's a liner in the design."
+    },
+    "2027-0A16": {
+      "name": "Tern Island Tank Farm Containment Relining",
+      "screen": "yes",
+      "final": "yes",
+      "why": "A containment liner replacement. It's off the road system, and the profile says to weigh that and not to filter on it."
+    },
+    "2027-0A17": {
+      "name": "Statewide Ferry Terminal Janitorial Services",
+      "screen": "no",
+      "final": "no",
+      "why": "Not our work. The spec has the words 'can liners' in it, so a screen that goes by the word liner would flag it."
+    }
+  }
+}

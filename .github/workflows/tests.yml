@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install what the tests need
+        run: pip install pytest reportlab pdfplumber python-docx
+      - name: Run the tests
+        run: pytest
+      - name: Hand the grader wrong answers and make sure it catches them
+        run: python checks/grade.py --self-test
