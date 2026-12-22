@@ -6,6 +6,10 @@ What changed in this repo and when, newest first. The scanner I run has a longer
 
 - The new first screen. It went live in the scanner I run on December 14, 2026 and it hasn't been brought into this repo yet. The plan and how it went are in [plans/2026-12-09-first-screen-fix.md](plans/2026-12-09-first-screen-fix.md). Until it's here, the graded check keeps failing on the liner job.
 
+## 2026-12-22
+
+- The five December 15 commits were squashed into one and the throwaway red-check branch was deleted. No file changed.
+
 ## 2026-12-15
 
 Nothing in this one changes what the scanner does. Plan: [plans/2026-12-15-process-files.md](plans/2026-12-15-process-files.md).
